@@ -2,7 +2,30 @@
   "name": "@laros/celo",
   "version": "0.1.0",
   "description": "Zero-LLM secret scanning, structured identifier detection, grapheme-safe deterministic masking, and CI secret hygiene",
+  "author": "Martí Bravo",
   "license": "MIT",
+  "homepage": "https://laros.systems/celo/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/laros-labs/celo.git"
+  },
+  "bugs": {
+    "url": "https://github.com/laros-labs/celo/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "secrets",
+    "redaction",
+    "masking",
+    "pii",
+    "gitleaks",
+    "iban",
+    "phone",
+    "ci",
+    "security"
+  ],
   "type": "module",
   "sideEffects": false,
   "files": [

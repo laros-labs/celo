@@ -1,0 +1,111 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+concurrency:
+  group: release-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build, verify, and publish @laros/celo
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      id-token: write
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.5.0'
+
+      - name: Check tag and npm publish status
+        id: plan
+        run: |
+          set -euo pipefail
+          PKG_VER=$(node -p "require('./package.json').version")
+          TAG="v${PKG_VER}"
+          IS_PRERELEASE=false
+          NPM_TAG="latest"
+          if [[ "${PKG_VER}" == *-* ]]; then
+            IS_PRERELEASE=true
+            NPM_TAG="next"
+          fi
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]] && [[ "${GITHUB_REF_NAME}" != "${TAG}" ]]; then
+            echo "error: tag ${GITHUB_REF_NAME} does not match package.json version ${TAG}" >&2
+            exit 1
+          fi
+          NPM_PUBLISHED=false
+          if npm view "@laros/celo@${PKG_VER}" version >/dev/null 2>&1; then
+            NPM_PUBLISHED=true
+          fi
+          echo "version=${PKG_VER}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "is_prerelease=${IS_PRERELEASE}" >> "$GITHUB_OUTPUT"
+          echo "npm_tag=${NPM_TAG}" >> "$GITHUB_OUTPUT"
+          echo "npm_published=${NPM_PUBLISHED}" >> "$GITHUB_OUTPUT"
+
+      - name: Install dependencies
+        run: bun install
+
+      - name: Typecheck, test, and build
+        run: |
+          bun run typecheck
+          bun test
+          bun run build
+
+      - name: Strip bun source condition for npm package
+        run: |
+          node -e "
+            const fs = require('node:fs');
+            const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+            for (const entry of Object.values(pkg.exports ?? {})) {
+              if (entry && typeof entry === 'object') delete entry.bun;
+            }
+            fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2) + '\n');
+          "
+
+      - name: Smoke-test dist exports in Node and Bun
+        run: |
+          for sub in . ./secrets ./identifiers ./mask ./ci ./cli; do
+            spec="@laros/celo"
+            if [[ "${sub}" != "." ]]; then spec="@laros/celo${sub#.}"; fi
+            node --input-type=module -e "const m = await import('${spec}'); if (!m || typeof m !== 'object') process.exit(1)"
+            bun -e "const m = await import('${spec}'); if (!m || typeof m !== 'object') process.exit(1)"
+          done
+
+      - name: Publish to npm via OIDC Trusted Publishing
+        if: steps.plan.outputs.npm_published == 'false'
+        run: |
+          set -euo pipefail
+          npm install -g npm@latest
+          npm publish --provenance --access public --tag "${{ steps.plan.outputs.npm_tag }}"
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="${{ steps.plan.outputs.tag }}"
+          if gh release view "${TAG}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            echo "GitHub Release ${TAG} already exists; skipping."
+            exit 0
+          fi
+          FLAGS=(--generate-notes --target "${{ github.sha }}")
+          if [[ "${{ steps.plan.outputs.is_prerelease }}" == "true" ]]; then
+            FLAGS+=(--prerelease)
+          fi
+          gh release create "${TAG}" --title "${TAG}" "${FLAGS[@]}"
