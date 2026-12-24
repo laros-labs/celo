@@ -1,0 +1,61 @@
+{
+  "name": "@laros/celo",
+  "version": "0.1.0",
+  "description": "Zero-LLM secret scanning, structured identifier detection, grapheme-safe deterministic masking, and CI secret hygiene",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "exports": {
+    ".": {
+      "bun": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./secrets": {
+      "bun": "./src/secrets/index.ts",
+      "types": "./dist/secrets/index.d.ts",
+      "default": "./dist/secrets/index.js"
+    },
+    "./identifiers": {
+      "bun": "./src/identifiers/index.ts",
+      "types": "./dist/identifiers/index.d.ts",
+      "default": "./dist/identifiers/index.js"
+    },
+    "./mask": {
+      "bun": "./src/mask/index.ts",
+      "types": "./dist/mask/index.d.ts",
+      "default": "./dist/mask/index.js"
+    },
+    "./ci": {
+      "bun": "./src/ci/index.ts",
+      "types": "./dist/ci/index.d.ts",
+      "default": "./dist/ci/index.js"
+    },
+    "./cli": {
+      "bun": "./src/cli/index.ts",
+      "node": "./dist/cli/index.js",
+      "types": "./dist/cli/index.d.ts"
+    }
+  },
+  "dependencies": {
+    "ibantools": "^4.5.4",
+    "libphonenumber-js": "^1.13.17",
+    "stdnum": "^1.17.5",
+    "unicode-segmenter": "^0.17.3"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "typescript": "^7",
+    "@types/node": "^24"
+  }
+}

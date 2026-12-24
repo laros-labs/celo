@@ -1,0 +1,24 @@
+{
+  "product": "celo",
+  "home": "overview",
+  "nav": [
+    {
+      "group": "Start Here",
+      "items": [
+        { "page": "overview", "label": "Celo Overview" },
+        { "page": "getting-started", "label": "Getting Started" }
+      ]
+    },
+    {
+      "group": "Reference",
+      "items": [
+        { "page": "reference/secrets", "label": "Secrets & Views" },
+        { "page": "reference/identifiers", "label": "Identifiers" },
+        { "page": "reference/mask", "label": "Masking & Sessions" },
+        { "page": "reference/ci", "label": "CI & Diff Scanning" },
+        { "page": "reference/cli", "label": "CLI Reference" },
+        { "page": "reference/standards-and-limits", "label": "Standards & Limits" }
+      ]
+    }
+  ]
+}
