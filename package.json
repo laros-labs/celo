@@ -1,6 +1,6 @@
 {
   "name": "@laros/celo",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Zero-LLM secret scanning, structured identifier detection, grapheme-safe deterministic masking, and CI secret hygiene",
   "author": "Martí Bravo",
   "license": "MIT",
